@@ -1,0 +1,3 @@
+# Face service dependencies (insightface + onnxruntime + opencv đã có sẵn trên máy;
+# cài thiếu thì: python -m pip install -r requirements.txt)
+flask>=3.0

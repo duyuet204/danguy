@@ -1,0 +1,26 @@
+{
+  "name": "danguy",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c red,blue \"npm run dev -w @danguy/api\" \"npm run dev -w web\"",
+    "dev:web": "npm run dev -w web",
+    "dev:api": "npm run dev -w @danguy/api",
+    "build": "npm run build -w web && npm run build -w @danguy/api",
+    "start": "npm run start -w @danguy/api",
+    "preview": "npm run preview -w web",
+    "tunnel": "cloudflared tunnel --url http://localhost:5173",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "seed": "npm run seed -w @danguy/api"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

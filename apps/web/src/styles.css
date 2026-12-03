@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: 'Be Vietnam Pro', Arial, sans-serif; color: #3a1115; background: #fffafa; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear { display: none; }
+.font-serif { font-family: 'Be Vietnam Pro', Arial, sans-serif; }
+
+@layer components {
+  .brand-mark { @apply relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-red text-white; }
+  .brand-mark:before { content: ''; @apply absolute h-6 w-6 rounded-full border border-gold/70; }
+  .brand-mark span { @apply relative text-sm text-gold; }
+  .brand-logo { @apply flex h-12 w-auto shrink-0 items-center justify-center; }
+  .brand-logo img { @apply h-full w-auto object-contain; }
+  .nav-link { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-muted transition hover:bg-canvas hover:text-navy; }
+  .nav-link.active { @apply bg-navy text-white shadow-sm; }
+  .nav-link.active svg { @apply text-gold; }
+  .icon-btn { @apply relative flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-white hover:text-navy; }
+  .notification-dot { @apply absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red ring-2 ring-canvas; }
+  .eyebrow { @apply text-[10px] font-bold uppercase tracking-[.18em] text-red; }
+  .primary-btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1c3b61] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0; }
+  .secondary-btn { @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:border-navy/25 hover:bg-canvas; }
+  .filter-btn { @apply rounded-xl px-3.5 py-2 text-xs font-medium text-muted transition hover:bg-white hover:text-ink; }
+  .filter-btn.active { @apply bg-white font-semibold text-navy shadow-card; }
+  .form-label { @apply block text-xs font-semibold text-ink; }
+  .form-input { @apply mt-1.5 block w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm font-normal outline-none transition placeholder:text-muted/70 focus:border-navy/40 focus:bg-white focus:ring-2 focus:ring-navy/5; }
+  .modal-backdrop { @apply fixed inset-0 z-[100] flex items-start justify-center bg-white/80 p-4 sm:p-6 overflow-y-auto backdrop-blur-md; }
+  .prose-custom h3 { @apply mb-2 text-sm font-bold text-navy; }
+  .prose-custom p { @apply text-sm leading-7 text-muted; }
+}
+
+.animate-in { animation: fadeUp .35s ease-out both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.live-dot { @apply inline-block h-2 w-2 rounded-full bg-red; animation: pulse 1.5s infinite; }
+.processing-dot { @apply inline-block h-2 w-2 rounded-full bg-amber-500; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(201,77,85,.35); } 50% { opacity: .7; box-shadow: 0 0 0 5px rgba(201,77,85,0); } }
+.toggle { @apply relative h-6 w-10 rounded-full bg-line transition; }
+.toggle span { @apply absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition; }
+.toggle.on { @apply bg-emerald-500; }
+.toggle.on span { @apply translate-x-4; }
+.camera-grid { background-image: linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px); background-size: 30px 30px; }
+.face-frame {
+  @apply relative rounded-[50%] border-2 border-white/95 overflow-hidden transition-all duration-300;
+  width: 320px;
+  height: 440px;
+  box-shadow: 0 0 0 9999px rgba(8, 12, 22, 0.94), 0 0 25px rgba(255, 255, 255, 0.35);
+}
+.face-frame.small {
+  width: 240px;
+  height: 320px;
+  box-shadow: 0 0 0 9999px rgba(8, 12, 22, 0.94), 0 0 20px rgba(255, 255, 255, 0.35);
+}
+.face-frame.scanning {
+  @apply border-gold;
+  box-shadow: 0 0 0 9999px rgba(8, 12, 22, 0.94), 0 0 30px rgba(214, 164, 75, 0.7);
+}
+.face-frame.matched {
+  @apply border-emerald-400;
+  box-shadow: 0 0 0 9999px rgba(8, 12, 22, 0.94), 0 0 30px rgba(52, 211, 153, 0.8);
+}
+.corner { display: none; } /* elip thay thế 4 góc vuông */
+.scan-line {
+  @apply absolute left-1/2 top-0 h-0.5 w-[75%] -translate-x-1/2 bg-gold shadow-[0_0_12px_3px_rgba(214,164,75,.9)];
+  animation: scan 2.6s ease-in-out infinite;
+}
+@keyframes scan {
+  0%, 100% { top: 8%; opacity: .3; }
+  50% { top: 92%; opacity: 1; }
+}
+@media (max-width: 640px) {
+  .face-frame {
+    width: 280px;
+    height: 380px;
+    max-width: 82vw;
+    max-height: 65vh;
+  }
+  .face-frame.small {
+    width: 200px;
+    height: 270px;
+    max-width: 78vw;
+    max-height: 55vh;
+  }
+}

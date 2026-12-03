@@ -1,0 +1,10 @@
+{
+  "name": "Sổ tay Đảng ủy",
+  "short_name": "Đảng ủy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffafa",
+  "theme_color": "#c62838",
+  "icons": [{ "src": "/logo.png", "sizes": "512x512", "type": "image/png" }],
+  "description": "Nền tảng quản lý cuộc họp và sinh hoạt Đảng ủy"
+}

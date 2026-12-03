@@ -1,0 +1,73 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Verify build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and build
+        run: npm run build
+
+  deploy:
+    name: Deploy to VPS
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Execute deployment on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            APP_DIR="/var/www/danguy"
+            BACKUP_DIR="$HOME/backups/danguy"
+
+            cd "$APP_DIR"
+            mkdir -p "$BACKUP_DIR"
+
+            # Backup runtime data and secrets before replacing source code.
+            tar -czf "$BACKUP_DIR/$(date +%Y%m%d-%H%M%S).tar.gz" \
+              data storage .env
+
+            git fetch origin main
+            git checkout main
+            git reset --hard origin/main
+
+            npm ci
+            npm run build
+
+            # Starts missing processes and restarts existing ones.
+            pm2 startOrRestart ecosystem.config.cjs --update-env
+            pm2 save
+
+            echo "Deployment completed successfully."

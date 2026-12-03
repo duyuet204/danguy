@@ -1,0 +1,66 @@
+# Cấu hình mẫu Nginx cho Hệ thống Sổ tay Đảng ủy điện tử (danguy)
+# Lưu ý: Thay thế "danguy.yourdomain.com" bằng tên miền thực tế của bạn.
+
+server {
+    listen 80;
+    server_name danguy.yourdomain.com;
+
+    # Chuyển hướng toàn bộ HTTP sang HTTPS
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name danguy.yourdomain.com;
+
+    # Đường dẫn chứng chỉ SSL (Let's Encrypt / Certbot tạo tự động)
+    ssl_certificate /etc/letsencrypt/live/danguy.yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/danguy.yourdomain.com/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+
+    # Nâng giới hạn kích thước upload tệp (quan trọng: phục vụ upload file ghi âm cuộc họp .mp3/.m4a)
+    client_max_body_size 50M;
+
+    # 1. PHỤC VỤ GIAO DIỆN FRONTEND (React SPA)
+    # Đường dẫn đến thư mục build của apps/web
+    root /var/www/danguy/apps/web/dist;
+    index index.html;
+
+    # Hỗ trợ React Router DOM (tránh lỗi 404 khi người dùng F5 tải lại trang)
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Cache tài nguyên tĩnh (JS, CSS, Font, Ảnh, Face models)
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|json|bin|webmanifest)$ {
+        expires 30d;
+        add_header Cache-Control "public, no-transform";
+    }
+
+    # 2. REVERSE PROXY CHUYỂN TIẾP API SANG BACKEND (PORT 4000)
+    location /api/ {
+        proxy_pass http://127.0.0.1:4000/api/;
+        proxy_http_version 1.1;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Timeout cho các tác vụ AI chuyển đổi âm thanh và tóm tắt biên bản
+        proxy_read_timeout 300s;
+        proxy_connect_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    # Health check endpoint
+    location /health {
+        proxy_pass http://127.0.0.1:4000/health;
+        proxy_set_header Host $host;
+    }
+}

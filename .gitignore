@@ -1,0 +1,18 @@
+node_modules/
+dist/
+apps/*/node_modules/
+apps/*/dist/
+
+# Local runtime data & uploaded files (audio, documents)
+data/
+storage/
+
+# Deployment font assets (Times New Roman TTF for PDF export) — provided at deploy time, not committed
+apps/api/fonts/
+*.ttf
+
+# Env & secrets
+.env
+
+# Logs
+*.log
