@@ -55,9 +55,19 @@ jobs:
             cd "$APP_DIR"
             mkdir -p "$BACKUP_DIR"
 
-            # Backup runtime data and secrets before replacing source code.
-            tar -czf "$BACKUP_DIR/$(date +%Y%m%d-%H%M%S).tar.gz" \
-              data storage .env
+            # Backup runtime data and secrets that exist on this VPS.
+            BACKUP_ITEMS=()
+            for item in data storage .env; do
+              if [ -e "$item" ]; then
+                BACKUP_ITEMS+=("$item")
+              fi
+            done
+
+            if [ "${#BACKUP_ITEMS[@]}" -gt 0 ]; then
+              tar -czf "$BACKUP_DIR/$(date +%Y%m%d-%H%M%S).tar.gz" "${BACKUP_ITEMS[@]}"
+            else
+              echo "No runtime data or .env found; skipping backup."
+            fi
 
             git fetch origin main
             git checkout main
