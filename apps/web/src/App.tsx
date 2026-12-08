@@ -2650,5 +2650,46 @@ function NewMeetingModal({
 }
 
 export default function App() {
+  useEffect(() => {
+    if (!import.meta.env.PROD) return
+    const currentScript = document.querySelector('script[type="module"][src*="/assets/index-"]')
+    const currentSrc = currentScript?.getAttribute('src')
+    if (!currentSrc) return
+
+    let checking = false
+    const checkForUpdate = async () => {
+      if (checking) return
+      checking = true
+      try {
+        const res = await fetch(`/index.html?_ts=${Date.now()}`, { cache: 'no-store' })
+        if (!res.ok) return
+        const html = await res.text()
+        const match = html.match(/src="(\/assets\/index-[^"]+\.js)"/)
+        const latestSrc = match?.[1]
+        if (latestSrc && latestSrc !== currentSrc && sessionStorage.getItem('danguy_reloaded_src') !== latestSrc) {
+          sessionStorage.setItem('danguy_reloaded_src', latestSrc)
+          window.location.reload()
+        }
+      } catch {
+        // ignore network errors while offline
+      } finally {
+        checking = false
+      }
+    }
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void checkForUpdate()
+    }
+
+    void checkForUpdate()
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    const timer = window.setInterval(() => void checkForUpdate(), 5 * 60 * 1000)
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.clearInterval(timer)
+    }
+  }, [])
+
   return <AuthProvider><ProtectedApp /></AuthProvider>
 }
