@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle, ArrowLeft, Bell, Calendar, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, FileText, Home, LogOut,
-  Mic, MoreHorizontal, Plus, Search, Settings, ShieldCheck, UserRound,
+  Menu, Mic, MoreHorizontal, Plus, Search, Settings, ShieldCheck, UserRound,
   Users, Video, X, CheckCircle2, Clock3, MapPin, ScanFace,
   Pencil, Trash2, Download, RotateCcw, SlidersHorizontal, XCircle, ClipboardList, CalendarPlus,
 } from 'lucide-react'
@@ -26,16 +26,17 @@ import { UserManagement } from './components/UserManagement'
 import { AuditLogPage } from './components/AuditLogPage'
 import { MyAttendanceHistory } from './components/MyAttendanceHistory'
 import { MeetingItemDetail } from './components/MeetingItemDetail'
-import { MeetingPlansPage } from './components/MeetingPlansPage'
+import { MeetingPlansPage, loadMeetingTemplates } from './components/MeetingPlansPage'
 import { AttendanceCameraModal } from './components/AttendanceCameraModal'
 
 interface NavItem { to: string; label: string; icon: typeof Home; end?: boolean; permission: string }
 const navItems: NavItem[] = [
   { to: '/', label: 'Tổng quan', icon: Home, end: true, permission: 'dashboard' },
   { to: '/meetings', label: 'Cuộc họp', icon: CalendarDays, permission: 'meetings' },
-  { to: '/meeting-plans', label: 'Tạo kế hoạch cuộc họp', icon: CalendarPlus, permission: 'meeting-plans' },
+  { to: '/meeting-plans', label: 'Tạo kiểu cuộc họp', icon: CalendarPlus, permission: 'meeting-plans' },
   { to: '/my-attendance', label: 'Lịch sử điểm danh', icon: ClipboardCheck, permission: 'my-attendance' },
   { to: '/members', label: 'Đảng viên', icon: Users, permission: 'members' },
+  { to: '/profile', label: 'Hồ sơ của tôi', icon: UserRound, permission: 'profile' },
   { to: '/users', label: 'Tài khoản', icon: ShieldCheck, permission: 'user-management' },
   { to: '/audit-logs', label: 'Nhật ký hoạt động', icon: ClipboardList, permission: 'audit-log' },
 ]
@@ -59,13 +60,12 @@ function RoleRoute({ permission, children }: { permission: string; children: Rea
 function Workspace() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState(mockNotifications)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [newMeetingOpen, setNewMeetingOpen] = useState(false)
   const [templateForNewMeeting, setTemplateForNewMeeting] = useState<{ title?: string; agenda?: string; location?: string } | null>(null)
   const notifRef = useRef<HTMLDivElement>(null)
-  const userMenuRef = useRef<HTMLDivElement>(null)
 
   const handleApplyTemplate = (template: { title: string; agenda: string; location: string }) => {
     setTemplateForNewMeeting(template)
@@ -103,10 +103,10 @@ function Workspace() {
     api('/api/notifications/mark-read', 'POST')
   }
 
-  // Tự động đóng dropdown thông báo, menu tài khoản khi bấm chuyển mục khác / đổi trang
+  // Tự động đóng dropdown thông báo, menu khi bấm chuyển mục khác / đổi trang
   useEffect(() => {
     setNotificationsOpen(false)
-    setUserMenuOpen(false)
+    setSidebarOpen(false)
   }, [location.pathname])
 
   // Đóng khi bấm ra ngoài
@@ -115,9 +115,6 @@ function Workspace() {
       const target = e.target as Node
       if (notifRef.current && !notifRef.current.contains(target)) {
         setNotificationsOpen(false)
-      }
-      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
-        setUserMenuOpen(false)
       }
     }
     document.addEventListener('mousedown', handleOutsideClick)
@@ -136,7 +133,7 @@ function Workspace() {
         : location.pathname === '/attendance'
           ? ''
           : location.pathname.includes('meeting-plans')
-            ? 'Tạo kế hoạch cuộc họp'
+            ? 'Tạo kiểu cuộc họp'
             : location.pathname.includes('members')
               ? 'Đảng viên'
             : location.pathname.includes('documents')
@@ -159,16 +156,24 @@ function Workspace() {
         className="pointer-events-none fixed inset-0 z-0 lg:left-[260px] bg-cover bg-center bg-no-repeat opacity-10"
         style={{ backgroundImage: "url('/bg-trong-dong.jpg')" }}
       />
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-[260px] lg:flex-col lg:border-r lg:border-line lg:bg-white">
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-line bg-white transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex h-[92px] items-center gap-3 px-7">
           <div className="brand-logo h-12"><img src="/logo-bua-liem.png" alt="Logo" /></div>
+          <button
+            type="button"
+            aria-label="Đóng menu"
+            className="ml-auto rounded-lg p-1.5 text-muted hover:bg-canvas hover:text-navy lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X size={19} />
+          </button>
         </div>
         <div className="mx-5 border-t border-line" />
         <div className="px-4 pt-7">
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-muted">Không gian làm việc</p>
           <nav className="space-y-1">
             {visibleNav.map(({ to, label, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+              <NavLink key={to} to={to} end={end} onClick={() => setSidebarOpen(false)} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                 <Icon size={18} strokeWidth={isActiveIcon(to, location.pathname) ? 2.2 : 1.8} />
                 <span>{label}</span>
                 {to === '/meetings' && activeMeetingsCount > 0 && (
@@ -180,44 +185,36 @@ function Workspace() {
             ))}
           </nav>
         </div>
+        <div className="mt-auto border-t border-line p-4">
+          <button
+            type="button"
+            onClick={() => {
+              setSidebarOpen(false)
+              logout()
+            }}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-red transition hover:bg-red-50"
+          >
+            <LogOut size={18} strokeWidth={1.8} />
+            <span>Đăng xuất</span>
+          </button>
+        </div>
       </aside>
+      {sidebarOpen && <button aria-label="Đóng menu" className="fixed inset-0 z-30 bg-white/60 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />}
 
-      <main className="relative z-10 pb-20 lg:pb-0 lg:pl-[260px]">
+      <main className="relative z-10 lg:pl-[260px]">
         <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-3 border-b border-line bg-canvas/90 px-5 backdrop-blur-md sm:px-8 lg:px-10">
-          <div className="relative flex min-w-0 items-center" ref={userMenuRef}>
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
-              onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex min-w-0 items-center gap-3 rounded-full py-1 pl-0.5 pr-2.5 hover:bg-white transition"
-              title={user!.name}
+              type="button"
+              aria-label="Mở menu"
+              className="shrink-0 rounded-xl p-2 text-navy hover:bg-white transition lg:hidden"
+              onClick={() => setSidebarOpen(true)}
             >
-              <Avatar initials={user!.initials} imageUrl={user!.avatarUrl} size={44} />
-              <span className="truncate text-base sm:text-lg font-semibold text-navy">{user!.name}</span>
+              <Menu size={22} />
             </button>
-            {userMenuOpen && (
-              <div className="absolute left-0 top-14 z-50 w-48 rounded-2xl border border-line bg-white p-2 shadow-float animate-in">
-                <div className="px-3 py-2 border-b border-line/60">
-                  <p className="text-xs font-semibold text-navy">{user!.name}</p>
-                  <p className="text-[10px] text-muted">{user!.roleLabel}</p>
-                </div>
-                {user!.role === 'chair' && (
-                  <button
-                    onClick={() => {
-                      setUserMenuOpen(false)
-                      navigate('/profile')
-                    }}
-                    className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-navy hover:bg-canvas transition"
-                  >
-                    <UserRound size={15} /> Hồ sơ của tôi
-                  </button>
-                )}
-                <button
-                  onClick={() => { setUserMenuOpen(false); logout() }}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs text-red hover:bg-red-50 transition"
-                >
-                  <LogOut size={15} /> Đăng xuất
-                </button>
-              </div>
-            )}
+            <div className="flex min-w-0 items-center py-1 pr-2.5" title={user!.name}>
+              <span className="truncate text-base sm:text-lg font-semibold text-navy">{user!.name}</span>
+            </div>
           </div>
 
           <div className="relative flex shrink-0 items-center" ref={notifRef}>
@@ -274,42 +271,6 @@ function Workspace() {
           </Routes>
         </div>
       </main>
-
-      {/* Thanh điều hướng bo tròn dạng biểu tượng dưới cùng trên điện thoại */}
-      <nav
-        aria-label="Điều hướng chính"
-        className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-4rem)] max-w-[300px] sm:max-w-[340px] -translate-x-1/2 rounded-full border border-line/80 bg-white/95 px-2.5 py-1.5 shadow-2xl backdrop-blur-md lg:hidden"
-      >
-        <div className="flex items-center justify-between gap-2">
-          {(user!.role === 'member'
-            ? [...visibleNav, { to: '/profile', label: 'Hồ sơ của tôi', icon: UserRound, permission: 'profile' } as NavItem]
-            : visibleNav
-          ).map(({ to, label, icon: Icon, end }) => {
-            const active = isActiveIcon(to, location.pathname)
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                title={label}
-                aria-label={label}
-                className={`relative flex h-11 w-11 items-center justify-center rounded-full transition ${
-                  active
-                    ? 'bg-navy text-white shadow-sm'
-                    : 'text-slate-500 hover:bg-canvas hover:text-navy'
-                }`}
-              >
-                <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
-                {to === '/meetings' && activeMeetingsCount > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red px-1 text-[9px] font-bold text-white ring-2 ring-white">
-                    {activeMeetingsCount}
-                  </span>
-                )}
-              </NavLink>
-            )
-          })}
-        </div>
-      </nav>
       {newMeetingOpen && (
         <NewMeetingModal
           initialData={templateForNewMeeting ?? undefined}
@@ -422,7 +383,7 @@ function meetingDateKey(dateStr?: string): string | null {
   return null
 }
 
-function Dashboard({ role, meetings }: { role: import('./types').Role; meetings: Meeting[]; onNewMeeting: () => void; greeting: string }) {
+function Dashboard({ role, meetings, onNewMeeting }: { role: import('./types').Role; meetings: Meeting[]; onNewMeeting: () => void; greeting: string }) {
   const navigate = useNavigate()
   const [stats, setStats] = useState<{ meetingsThisMonth: number; attendanceRate: number; membersTotal: number; faceRegistered: number; minutesPending: number; recordingsQueued: number } | null>(null)
 
@@ -526,6 +487,28 @@ function Dashboard({ role, meetings }: { role: import('./types').Role; meetings:
           )
         })}
       </div>
+
+      {/* Thanh tạo cuộc họp nhanh */}
+      {can(role, 'meeting-create') && (
+        <button
+          type="button"
+          onClick={onNewMeeting}
+          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-red/20 bg-white px-4 py-3.5 text-left shadow-xs transition hover:border-red/50 hover:bg-red-50/40"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red text-white shadow-sm">
+              <CalendarPlus size={20} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-navy">Tạo cuộc họp mới</p>
+              <p className="text-[11px] text-muted truncate">Lên lịch họp, địa điểm và mở điểm danh</p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-red px-3 py-1.5 text-xs font-semibold text-white shadow-xs">
+            <Plus size={14} /> Tạo mới
+          </span>
+        </button>
+      )}
 
       {/* Cuộc họp gần đây chuyển lên đầu */}
       <section>
@@ -1041,7 +1024,14 @@ function Meetings({
 
   return (
     <div className="animate-in">
-      <h2 className="mb-5 font-serif text-2xl sm:text-3xl font-bold text-navy">Quản lý cuộc họp</h2>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-navy">Quản lý cuộc họp</h2>
+        {canCreate && (
+          <button type="button" onClick={onNewMeeting} className="primary-btn text-xs">
+            <Plus size={16} /> Tạo cuộc họp
+          </button>
+        )}
+      </div>
       {/* Thanh tìm kiếm & bộ lọc cuộc họp */}
       <div className="mb-5 rounded-2xl border border-line bg-white p-3 sm:p-3.5 shadow-xs">
         <div className="flex flex-row gap-2 items-center">
@@ -2505,6 +2495,8 @@ function NewMeetingModal({
     return `${d}/${m}/${y}`
   }
 
+  const templates = useMemo(() => loadMeetingTemplates(), [])
+  const [selectedTemplateId, setSelectedTemplateId] = useState('')
   const [title, setTitle] = useState(initialData?.title || '')
   const [date, setDate] = useState(getTodayString())
   const [time, setTime] = useState('08:00')
@@ -2574,6 +2566,29 @@ function NewMeetingModal({
           <label className="form-label">
             Tên cuộc họp
             <input value={title} onChange={e => setTitle(e.target.value)} className="form-input" placeholder="Ví dụ: Sinh hoạt Chi bộ tháng 12" />
+          </label>
+          <label className="form-label">
+            Kiểu cuộc họp
+            <select
+              value={selectedTemplateId}
+              onChange={e => {
+                const id = e.target.value
+                setSelectedTemplateId(id)
+                const tmpl = templates.find(t => t.id === id)
+                if (!tmpl) return
+                setTitle(tmpl.title)
+                if (tmpl.location) setLocation(tmpl.location)
+                setAgenda(tmpl.agendaItems.map(s => s.replace(/\s*\(\d+\s*p\)\s*$/i, '')).join('\n'))
+              }}
+              className="form-input bg-white cursor-pointer"
+            >
+              <option value="">-- Chọn kiểu cuộc họp --</option>
+              {templates.map(t => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="form-label">
             Ngày họp

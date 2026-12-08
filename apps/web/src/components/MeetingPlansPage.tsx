@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import {
-  Plus, CalendarPlus, Clock3, MapPin, CheckCircle2,
-  Trash2, Pencil, Search, X, BookOpen, Check, RotateCcw,
-  Bookmark, ChevronLeft, ChevronRight, SlidersHorizontal
+  Plus, CheckCircle2,
+  Trash2, Pencil, Search, X, Check,
+  ChevronLeft, ChevronRight, SlidersHorizontal, Upload, FileText
 } from 'lucide-react'
 import { Card, PageIntro } from './ui'
 
@@ -38,11 +38,11 @@ const OFFICIAL_TEMPLATES: MeetingTemplate[] = [
     purpose: 'Đánh giá công tác tháng qua, thảo luận và quyết nghị nhiệm vụ tháng tới theo Hướng dẫn 42.',
     keyNotes: 'Tổ chức ngày 03 hằng tháng. Tuyệt đối không lồng ghép họp chuyên môn.',
     agendaItems: [
-      '1. Thông tin thời sự, phổ biến chỉ thị, nghị quyết mới (15p)',
-      '2. Báo cáo đánh giá công tác tháng qua & kiểm điểm Chỉ thị 05 (20p)',
-      '3. Thảo luận, tự phê bình và phê bình, đóng góp ý kiến (30p)',
-      '4. Kết luận của Bí thư & biểu quyết thông qua nghị quyết (15p)',
-      '5. Tự chấm điểm chất lượng buổi sinh hoạt theo Hướng dẫn 42 (10p)',
+      '1. Thông tin thời sự, phổ biến chỉ thị, nghị quyết mới',
+      '2. Báo cáo đánh giá công tác tháng qua & kiểm điểm Chỉ thị 05',
+      '3. Thảo luận, tự phê bình và phê bình, đóng góp ý kiến',
+      '4. Kết luận của Bí thư & biểu quyết thông qua nghị quyết',
+      '5. Tự chấm điểm chất lượng buổi sinh hoạt theo Hướng dẫn 42',
     ],
     documentsNeeded: [
       'Báo cáo công tác tháng & dự thảo phương hướng',
@@ -63,10 +63,10 @@ const OFFICIAL_TEMPLATES: MeetingTemplate[] = [
     purpose: 'Nghiên cứu, thảo luận sâu các vấn đề cấp thiết: Chỉ thị 05, chuyển đổi số, bồi dưỡng đảng viên mới.',
     keyNotes: 'Tổ chức riêng theo quý, không thay thế sinh hoạt thường kỳ.',
     agendaItems: [
-      '1. Tuyên bố lý do, mục đích chuyên đề sinh hoạt (10p)',
-      '2. Báo cáo đề dẫn chuyên đề (25p)',
-      '3. Chi bộ thảo luận, đảng viên hiến kế thực tiễn (40p)',
-      '4. Bí thư kết luận, phân công triển khai thực hiện (15p)',
+      '1. Tuyên bố lý do, mục đích chuyên đề sinh hoạt',
+      '2. Báo cáo đề dẫn chuyên đề',
+      '3. Chi bộ thảo luận, đảng viên hiến kế thực tiễn',
+      '4. Bí thư kết luận, phân công triển khai thực hiện',
     ],
     documentsNeeded: [
       'Báo cáo đề dẫn chuyên đề (chuẩn bị trước)',
@@ -86,10 +86,10 @@ const OFFICIAL_TEMPLATES: MeetingTemplate[] = [
     purpose: 'Lãnh đạo toàn diện nhiệm vụ chính trị, quốc phòng an ninh và công tác xây dựng Đảng toàn đơn vị.',
     keyNotes: 'Triệu tập toàn thể Đảng ủy viên; biểu quyết tập thể theo đa số.',
     agendaItems: [
-      '1. Quán triệt nội dung trọng tâm kỳ họp (10p)',
-      '2. Đánh giá lãnh đạo công tác chính trị, chuyên môn và cán bộ (30p)',
-      '3. Thảo luận các tờ trình, đề án và nhiệm vụ tháng tới (45p)',
-      '4. Biểu quyết nghị quyết & phân công nhiệm vụ Đảng ủy viên (15p)',
+      '1. Quán triệt nội dung trọng tâm kỳ họp',
+      '2. Đánh giá lãnh đạo công tác chính trị, chuyên môn và cán bộ',
+      '3. Thảo luận các tờ trình, đề án và nhiệm vụ tháng tới',
+      '4. Biểu quyết nghị quyết & phân công nhiệm vụ Đảng ủy viên',
     ],
     documentsNeeded: [
       'Báo cáo công tác tháng của Ban Thường vụ',
@@ -109,11 +109,11 @@ const OFFICIAL_TEMPLATES: MeetingTemplate[] = [
     purpose: 'Tổng kết công tác năm, kiểm điểm tự phê bình và phê bình, bỏ phiếu xếp loại tổ chức Đảng & đảng viên.',
     keyNotes: 'Đánh giá thực chất, xếp loại đúng quy định của cấp trên.',
     agendaItems: [
-      '1. Quán triệt mục đích, yêu cầu và quy chế kiểm điểm (15p)',
-      '2. Báo cáo tổng kết công tác Đảng & kiểm điểm tập thể Đảng ủy (45p)',
-      '3. Thảo luận, tự phê bình và phê bình (40p)',
-      '4. Bỏ phiếu đánh giá xếp loại chất lượng tổ chức & đảng viên (30p)',
-      '5. Biểu dương khen thưởng & bế mạc (15p)',
+      '1. Quán triệt mục đích, yêu cầu và quy chế kiểm điểm',
+      '2. Báo cáo tổng kết công tác Đảng & kiểm điểm tập thể Đảng ủy',
+      '3. Thảo luận, tự phê bình và phê bình',
+      '4. Bỏ phiếu đánh giá xếp loại chất lượng tổ chức & đảng viên',
+      '5. Biểu dương khen thưởng & bế mạc',
     ],
     documentsNeeded: [
       'Báo cáo tổng kết năm & bản kiểm điểm tập thể',
@@ -124,21 +124,23 @@ const OFFICIAL_TEMPLATES: MeetingTemplate[] = [
 
 const STORAGE_KEY = 'danguy_meeting_templates_v3'
 
+export function loadMeetingTemplates(): MeetingTemplate[] {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved) {
+      const parsed = JSON.parse(saved)
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+    }
+  } catch { }
+  return OFFICIAL_TEMPLATES
+}
+
 interface MeetingPlansPageProps {
   onApplyTemplate: (template: { title: string; agenda: string; location: string }) => void
 }
 
 export function MeetingPlansPage({ onApplyTemplate }: MeetingPlansPageProps) {
-  const [templates, setTemplates] = useState<MeetingTemplate[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
-      }
-    } catch { }
-    return OFFICIAL_TEMPLATES
-  })
+  const [templates, setTemplates] = useState<MeetingTemplate[]>(loadMeetingTemplates)
 
   // Lưu template vào localStorage khi thay đổi
   useEffect(() => {
@@ -196,8 +198,8 @@ export function MeetingPlansPage({ onApplyTemplate }: MeetingPlansPageProps) {
     setFormLocation('Phòng họp Chi bộ')
     setFormPurpose('')
     setFormKeyNotes('Chuẩn bị tài liệu trước kỳ họp.')
-    setFormAgendaText('1. Thông tin thời sự, nghị quyết mới (15p)\n2. Báo cáo đánh giá công tác tháng (20p)\n3. Thảo luận, đóng góp ý kiến (30p)\n4. Kết luận & biểu quyết thông qua nghị quyết (15p)')
-    setFormDocsText('Báo cáo công tác tháng\nDự thảo phương hướng, nghị quyết')
+    setFormAgendaText('1. Thông tin thời sự, nghị quyết mới\n2. Báo cáo đánh giá công tác tháng\n3. Thảo luận, đóng góp ý kiến\n4. Kết luận & biểu quyết thông qua nghị quyết')
+    setFormDocsText('')
     setModalOpen(true)
   }
 
@@ -293,14 +295,6 @@ export function MeetingPlansPage({ onApplyTemplate }: MeetingPlansPageProps) {
     }
   }
 
-  const handleResetDefaults = () => {
-    if (confirm('Khôi phục danh mục 4 loại hình cuộc họp chuẩn theo Chỉ thị 50-CT/TW và Hướng dẫn 42-HD/BTCTW?')) {
-      setTemplates(OFFICIAL_TEMPLATES)
-      localStorage.removeItem(STORAGE_KEY)
-      setCurrentPage(1)
-    }
-  }
-
   const handleApply = (tmpl: MeetingTemplate) => {
     const now = new Date()
     const month = now.getMonth() + 1
@@ -341,8 +335,8 @@ export function MeetingPlansPage({ onApplyTemplate }: MeetingPlansPageProps) {
     })
   }, [templates, categoryFilter, search])
 
-  // Phân trang: Hiển thị đúng 2 kiểu cuộc họp / trang
-  const ITEMS_PER_PAGE = 2
+  // Phân trang: Hiển thị 5 kiểu cuộc họp / trang
+  const ITEMS_PER_PAGE = 5
   const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / ITEMS_PER_PAGE))
   const safePage = Math.min(currentPage, totalPages)
   const paginatedTemplates = filteredTemplates.slice((safePage - 1) * ITEMS_PER_PAGE, safePage * ITEMS_PER_PAGE)
@@ -365,20 +359,11 @@ export function MeetingPlansPage({ onApplyTemplate }: MeetingPlansPageProps) {
       {/* Page Intro */}
       <PageIntro
         eyebrow="QUY CHUẨN CÔNG TÁC ĐẢNG"
-        title="Tạo kế hoạch cuộc họp"
+        title="Tạo kiểu cuộc họp"
         action={
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleResetDefaults}
-              className="secondary-btn text-xs"
-              title="Khôi phục danh mục chuẩn theo Chỉ thị 50 & Hướng dẫn 42"
-            >
-              <RotateCcw size={14} /> Khôi phục mẫu
-            </button>
-            <button onClick={openCreateModal} className="primary-btn text-xs">
-              <Plus size={16} /> Thêm kiểu cuộc họp
-            </button>
-          </div>
+          <button onClick={openCreateModal} className="primary-btn text-xs">
+            <Plus size={16} /> Thêm kiểu cuộc họp
+          </button>
         }
       />
 
@@ -489,84 +474,29 @@ export function MeetingPlansPage({ onApplyTemplate }: MeetingPlansPageProps) {
                   : 'border-t-emerald-600'
               }`}
             >
-              <div>
-                {/* Header thẻ */}
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-red">
-                        <Bookmark size={12} /> {tmpl.code}
-                      </span>
-                      <span className="rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-[10px] font-semibold flex items-center gap-1">
-                        <Clock3 size={11} /> {tmpl.durationMinutes}p
-                      </span>
-                      <span className="rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-[10px] font-semibold flex items-center gap-1">
-                        <MapPin size={11} /> {tmpl.location}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-navy leading-snug">{tmpl.title}</h3>
-                  </div>
+              {/* Header thẻ */}
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-base font-bold text-navy leading-snug">{tmpl.title}</h3>
 
-                  {/* Nút sửa / xóa */}
-                  <div className="flex items-center gap-1 shrink-0">
+                {/* Nút sửa / xóa */}
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => openEditModal(tmpl)}
+                    className="p-1.5 text-muted hover:text-navy hover:bg-canvas rounded-lg transition cursor-pointer"
+                    title="Chỉnh sửa kiểu họp này"
+                  >
+                    <Pencil size={14} />
+                  </button>
+                  {tmpl.isCustom && (
                     <button
-                      onClick={() => openEditModal(tmpl)}
-                      className="p-1.5 text-muted hover:text-navy hover:bg-canvas rounded-lg transition cursor-pointer"
-                      title="Chỉnh sửa kiểu họp này"
+                      onClick={() => handleDelete(tmpl.id, tmpl.title)}
+                      className="p-1.5 text-muted hover:text-red hover:bg-red-50 rounded-lg transition cursor-pointer"
+                      title="Xóa kiểu cuộc họp tùy chỉnh"
                     >
-                      <Pencil size={14} />
+                      <Trash2 size={14} />
                     </button>
-                    {tmpl.isCustom && (
-                      <button
-                        onClick={() => handleDelete(tmpl.id, tmpl.title)}
-                        className="p-1.5 text-muted hover:text-red hover:bg-red-50 rounded-lg transition cursor-pointer"
-                        title="Xóa kiểu cuộc họp tùy chỉnh"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
-
-                {/* Mục đích & Thời gian */}
-                <div className="bg-canvas/50 rounded-xl p-2.5 border border-line/60 mb-2.5 space-y-1 text-xs">
-                  <p className="text-slate-700">
-                    <strong className="text-navy font-semibold">Mục đích:</strong> {tmpl.purpose}
-                  </p>
-                  <p className="text-slate-600 flex items-center gap-1">
-                    <strong className="text-red font-semibold">Thời gian:</strong> {tmpl.frequency}
-                  </p>
-                </div>
-
-                {/* Khung chương trình rút gọn (Agenda) */}
-                <div className="mb-2.5">
-                  <p className="text-[11px] font-bold text-navy mb-1 flex items-center gap-1 uppercase tracking-wider">
-                    <BookOpen size={12} className="text-red" />
-                    Khung chương trình ({tmpl.agendaItems.length} bước):
-                  </p>
-                  <ul className="space-y-1 bg-white border border-line/70 rounded-xl p-2.5 text-xs text-slate-700">
-                    {tmpl.agendaItems.map((step, idx) => (
-                      <li key={idx} className="flex items-start gap-1.5 leading-snug">
-                        <span className="h-1.5 w-1.5 rounded-full bg-red shrink-0 mt-1.5" />
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-              </div>
-
-              {/* Nút hành động: Áp dụng mẫu */}
-              <div className="pt-2.5 border-t border-line/60 flex justify-end">
-                <span className="sr-only">{tmpl.legalBasis}</span>
-                <button
-                  type="button"
-                  onClick={() => handleApply(tmpl)}
-                  className="primary-btn text-xs py-1.5 px-3"
-                  title="Áp dụng mẫu này để tạo phiên họp"
-                >
-                  <CalendarPlus size={14} /> Tạo cuộc họp theo mẫu này
-                </button>
               </div>
             </Card>
           )
@@ -626,113 +556,33 @@ export function MeetingPlansPage({ onApplyTemplate }: MeetingPlansPageProps) {
       {/* Modal Thêm / Chỉnh sửa kiểu cuộc họp */}
       {modalOpen && (
         <div className="modal-backdrop">
-          <div className="w-full max-w-[600px] rounded-2xl bg-white p-5 shadow-float animate-in max-h-[92vh] overflow-y-auto">
+          <div className="my-auto w-full max-w-[600px] rounded-2xl bg-white p-5 shadow-float animate-in">
             <div className="flex items-center justify-between pb-3 border-b border-line mb-3.5">
-              <div>
-                <h3 className="text-base font-bold text-navy">
-                  {editingTemplate ? 'Chỉnh sửa kiểu cuộc họp' : 'Thêm kiểu cuộc họp mới'}
-                </h3>
-                <p className="text-xs text-muted">
-                  Thiết lập khung chương trình và tài liệu chuẩn bị theo quy định của Chi bộ / Đảng ủy.
-                </p>
-              </div>
+              <h3 className="text-base font-bold text-navy">
+                {editingTemplate ? 'Chỉnh sửa kiểu cuộc họp' : 'Thêm kiểu cuộc họp mới'}
+              </h3>
               <button onClick={() => setModalOpen(false)} className="icon-btn">
                 <X size={17} />
               </button>
             </div>
 
             <form onSubmit={handleSave} className="space-y-3">
-              {/* Mã & Tên kiểu họp */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Mã hiệu</label>
-                  <input
-                    type="text"
-                    value={formCode}
-                    onChange={e => setFormCode(e.target.value)}
-                    placeholder="Ví dụ: HD42-SHCB-01"
-                    className="form-input text-xs w-full"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Tên kiểu cuộc họp <span className="text-red">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={formTitle}
-                    onChange={e => setFormTitle(e.target.value)}
-                    placeholder="Ví dụ: Sinh hoạt Chi bộ thường kỳ..."
-                    className="form-input text-xs sm:text-sm w-full"
-                    required
-                  />
-                </div>
+              {/* Tên kiểu họp */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Tên kiểu cuộc họp <span className="text-red">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={formTitle}
+                  onChange={e => setFormTitle(e.target.value)}
+                  placeholder="Ví dụ: Sinh hoạt Chi bộ thường kỳ..."
+                  className="form-input text-xs sm:text-sm w-full"
+                  required
+                />
               </div>
 
-              {/* Phân loại & Căn cứ pháp lý */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Phân loại</label>
-                  <select
-                    value={formCategory}
-                    onChange={e => setFormCategory(e.target.value as typeof formCategory)}
-                    className="form-input text-xs w-full bg-white cursor-pointer"
-                  >
-                    <option value="branch_regular">Sinh hoạt Chi bộ thường kỳ</option>
-                    <option value="branch_thematic">Sinh hoạt Chi bộ chuyên đề</option>
-                    <option value="commitee_monthly">Họp Đảng ủy cơ sở</option>
-                    <option value="party_year_end">Hội nghị tổng kết & kiểm điểm</option>
-                    <option value="custom">Tùy chỉnh riêng</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Căn cứ pháp lý</label>
-                  <input
-                    type="text"
-                    value={formLegalBasis}
-                    onChange={e => setFormLegalBasis(e.target.value)}
-                    placeholder="Chỉ thị 50 & Hướng dẫn 42..."
-                    className="form-input text-xs w-full"
-                  />
-                </div>
-              </div>
-
-              {/* Chu kỳ & Thời lượng & Địa điểm */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Thời gian quy định</label>
-                  <input
-                    type="text"
-                    value={formFrequency}
-                    onChange={e => setFormFrequency(e.target.value)}
-                    placeholder="Ngày 03 hằng tháng..."
-                    className="form-input text-xs w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Thời lượng (phút)</label>
-                  <input
-                    type="number"
-                    min={15}
-                    max={480}
-                    value={formDuration}
-                    onChange={e => setFormDuration(Number(e.target.value))}
-                    className="form-input text-xs w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Địa điểm gợi ý</label>
-                  <input
-                    type="text"
-                    value={formLocation}
-                    onChange={e => setFormLocation(e.target.value)}
-                    placeholder="Phòng họp Chi bộ..."
-                    className="form-input text-xs w-full"
-                  />
-                </div>
-              </div>
-
-              {/* Mục đích & Lưu ý */}
+              {/* Mục đích */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Mục đích cuộc họp</label>
                 <textarea
@@ -744,43 +594,62 @@ export function MeetingPlansPage({ onApplyTemplate }: MeetingPlansPageProps) {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Lưu ý bắt buộc</label>
-                <input
-                  type="text"
-                  value={formKeyNotes}
-                  onChange={e => setFormKeyNotes(e.target.value)}
-                  placeholder="Ví dụ: Không lồng ghép họp chuyên môn..."
-                  className="form-input text-xs w-full"
-                />
-              </div>
-
-              {/* Khung chương trình (Agenda) */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Khung chương trình (Mỗi dòng 1 bước)
-                </label>
-                <textarea
-                  value={formAgendaText}
-                  onChange={e => setFormAgendaText(e.target.value)}
-                  placeholder="1. Thông tin thời sự (15p)&#10;2. Báo cáo đánh giá tháng qua (20p)..."
-                  rows={4}
-                  className="form-input text-xs w-full font-mono leading-relaxed"
-                />
-              </div>
-
               {/* Tài liệu chuẩn bị */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Tài liệu chuẩn bị (Mỗi dòng 1 loại tài liệu)
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Tài liệu chuẩn bị
                 </label>
-                <textarea
-                  value={formDocsText}
-                  onChange={e => setFormDocsText(e.target.value)}
-                  placeholder="Báo cáo công tác tháng&#10;Dự thảo phương hướng, nghị quyết..."
-                  rows={2}
-                  className="form-input text-xs w-full leading-relaxed"
-                />
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-canvas/50 px-4 py-3 text-xs font-semibold text-navy transition hover:border-red/50 hover:bg-red-50/30 hover:text-red">
+                  <Upload size={16} />
+                  <span>Chọn tài liệu tải lên</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*"
+                    className="hidden"
+                    onChange={e => {
+                      const files = Array.from(e.target.files ?? [])
+                      if (files.length === 0) return
+                      const existing = formDocsText.split('\n').map(s => s.trim()).filter(Boolean)
+                      const next = Array.from(new Set([...existing, ...files.map(f => f.name)]))
+                      setFormDocsText(next.join('\n'))
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+                {formDocsText.trim() && (
+                  <div className="mt-2 space-y-1.5">
+                    {formDocsText
+                      .split('\n')
+                      .map(s => s.trim())
+                      .filter(Boolean)
+                      .map((docName, idx) => (
+                        <div
+                          key={`${docName}-${idx}`}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas/40 px-2.5 py-1.5 text-xs text-slate-700"
+                        >
+                          <span className="flex min-w-0 items-center gap-1.5 truncate">
+                            <FileText size={13} className="shrink-0 text-red" />
+                            <span className="truncate">{docName}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = formDocsText
+                                .split('\n')
+                                .map(s => s.trim())
+                                .filter((s, i) => Boolean(s) && i !== idx)
+                              setFormDocsText(next.join('\n'))
+                            }}
+                            className="shrink-0 rounded p-0.5 text-muted hover:text-red transition"
+                            title="Xóa tài liệu"
+                          >
+                            <X size={13} />
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                )}
               </div>
 
               {/* Nút hành động */}
